@@ -1,14 +1,20 @@
 {
   "dock_apps": [
+    "com.google.android.youtube.tv",
+    "com.netflix.ninja",
     "com.tcl.suspension",
-    "com.netflix.ninja"
+    "com.amlogic.airplay"
+  ],
+  "library_apps": [
+    "com.amlogic.airplay"
   ],
   "fill_dock": false,
   "launch_actions": [
     "com.tcl.suspension=input:com.tcl.tvinput/.TvPassThroughService/HW16"
   ],
   "app_labels": [
-    "com.tcl.suspension=HDMI 2"
+    "com.tcl.suspension=HDMI 2",
+    "com.amlogic.airplay=AirPlay"
   ],
   "app_banners": [
     "com.tcl.suspension=banner_tv"
@@ -22,7 +28,6 @@
     "com.tcl.ui_mediaCenter",
     "com.android.tv.settings",
     "com.android.vending",
-    "com.google.android.youtube.tv",
     "com.disney.disneyplus",
     "com.js.litv.home",
     "com.learn_japanese",
