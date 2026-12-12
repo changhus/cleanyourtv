@@ -1,0 +1,50 @@
+{
+  "dock_apps": [
+    "com.tcl.suspension",
+    "com.netflix.ninja"
+  ],
+  "fill_dock": false,
+  "launch_actions": [
+    "com.tcl.suspension=input:com.tcl.tvinput/.TvPassThroughService/HW16"
+  ],
+  "app_labels": [
+    "com.tcl.suspension=HDMI 2"
+  ],
+  "app_banners": [
+    "com.tcl.suspension=banner_tv"
+  ],
+  "hidden_apps": [
+    "com.tcl.tv",
+    "com.tcl.channelplus",
+    "hami.androidtv",
+    "com.tcl.partnercustomizer",
+    "com.tcl.dashboard",
+    "com.tcl.ui_mediaCenter",
+    "com.android.tv.settings",
+    "com.android.vending",
+    "com.google.android.youtube.tv",
+    "com.disney.disneyplus",
+    "com.js.litv.home",
+    "com.learn_japanese",
+    "com.pelmorex.WeatherEyeAndroid.tv",
+    "com.phlox.tvwebbrowser",
+    "com.pts.ptsplus",
+    "com.qbee.mytv",
+    "com.spotify.tv.android",
+    "com.ted.android.tv"
+  ],
+  "live_tv_package": "com.tcl.tv",
+  "columns": 4,
+  "rows_below_dock": 0,
+  "always_show_names": true,
+  "show_inputs_pill": true,
+  "open_on_start_choice": true,
+  "open_on_start_network_wait": 90,
+  "open_on_start_on_wake": false,
+  "boot_to_live_tv": false,
+  "power_on_home_always": false,
+  "key_filter": false,
+  "settings_key_keycodes": [
+    83
+  ]
+}
