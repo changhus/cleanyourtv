@@ -17,7 +17,8 @@
     "com.amlogic.airplay=AirPlay"
   ],
   "app_banners": [
-    "com.tcl.suspension=banner_tv"
+    "com.tcl.suspension=banner_tv",
+    "com.amlogic.airplay=banner_airplay"
   ],
   "hidden_apps": [
     "com.tcl.tv",
