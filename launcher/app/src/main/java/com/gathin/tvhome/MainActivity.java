@@ -2694,6 +2694,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             button.setCompoundDrawablesRelative(logo, null, null, null);
             if (!bundledIcon) button.setCompoundDrawableTintList(null);
             if (customLabel != null && !customLabel.isEmpty()) {
+                button.setSingleLine(true);
                 button.setText(customLabel);
                 button.getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
                 button.setPaddingRelative(Math.round(16 * density), 0, Math.round(20 * density), 0);
@@ -3451,6 +3452,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      *  throws SecurityException, which used to take Home down with it (YaOS before the manifest asked
      *  for ACCESS_TV_SOURCE). */
     private void openInput(String inputId) {
+        if (inputId != null && !inputId.isEmpty()) {
+            getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).edit().putString("last_input_id", inputId).apply();
+        }
         // A CEC device is a child input of its HDMI port; the vendor source number belongs to the port
         // (MiTV-MFFU0). Only that lookup uses the parent: the generic path below still opens the child.
         String sourceId = inputId;
@@ -3543,6 +3547,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         boolean sawNonHdmi = false;
         // An explicit root URI asks the Live TV app to leave any HDMI source selected by its own UI.
         boolean rootChannel = TvContract.Channels.CONTENT_URI.toString().equals(liveTvInputId);
+        String lastInputId = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).getString("last_input_id", null);
+        View preferredRow = null, connectedRow = null;
         String tunerId = null;
         boolean tunerIsHw = false;
         boolean tunerIsAnalog = false;
@@ -3633,6 +3639,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                         int state = hdmiStateBogus && !inputsCecStateOnly ? -1 : tim.getInputState(deviceId);
                         View row = addInputRow(rows, popup, R.drawable.ic_input, deviceLabel, state, () -> openInput(deviceId));
                         if (connectedOnly && InputFold.folds(true, state)) fold(row, folded);
+                        else {
+                            if (deviceId.equals(lastInputId)) preferredRow = row;
+                            if (connectedRow == null && state == TvInputManager.INPUT_STATE_CONNECTED) connectedRow = row;
+                        }
                     }
                     continue;
                 }
@@ -3645,6 +3655,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 View row = addInputRow(rows, popup, hdmi ? R.drawable.ic_input : R.drawable.ic_av, label, state,
                         () -> openInput(id));
                 if (connectedOnly && InputFold.folds(hdmi, state)) fold(row, folded);
+                else {
+                    if (id.equals(lastInputId)) preferredRow = row;
+                    if (connectedRow == null && state == TvInputManager.INPUT_STATE_CONNECTED) connectedRow = row;
+                }
             }
         }
         if (!folded.isEmpty()) {
@@ -3719,9 +3733,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
         int alignment = getResources().getBoolean(R.bool.rtl_menu_bar) != underGear ? Gravity.END : Gravity.START;
         dropIn(popup, panel, anchor, alignment);
-        for (int i = 0; i < rows.getChildCount(); i++) {
-            View child = rows.getChildAt(i);
-            if (child.getVisibility() == View.VISIBLE && child.isFocusable()) { child.requestFocus(); break; }
+        View initial = preferredRow != null ? preferredRow : connectedRow;
+        if (initial != null && initial.getVisibility() == View.VISIBLE && initial.isFocusable()) {
+            initial.requestFocus();
+        } else {
+            for (int i = 0; i < rows.getChildCount(); i++) {
+                View child = rows.getChildAt(i);
+                if (child.getVisibility() == View.VISIBLE && child.isFocusable()) { child.requestFocus(); break; }
+            }
         }
     }
 
