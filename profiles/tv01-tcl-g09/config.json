@@ -2,26 +2,24 @@
   "dock_apps": [
     "com.google.android.youtube.tv",
     "com.netflix.ninja",
-    "com.tcl.suspension",
-    "com.amlogic.airplay"
+    "com.pts.ptsplus",
+    "com.tcl.waterfall.overseas"
   ],
-  "library_apps": [
+  "top_bar_apps": [
     "com.amlogic.airplay"
   ],
   "fill_dock": false,
-  "launch_actions": [
-    "com.tcl.suspension=input:com.tcl.tvinput/.TvPassThroughService/HW16"
-  ],
   "app_labels": [
-    "com.tcl.suspension=HDMI 2",
-    "com.amlogic.airplay=AirPlay"
+    "com.amlogic.airplay=AirPlay",
+    "com.pts.ptsplus=公視+",
+    "com.tcl.waterfall.overseas=TCL Channel"
   ],
   "app_banners": [
-    "com.tcl.suspension=banner_tv",
-    "com.amlogic.airplay=banner_airplay"
+    "com.amlogic.airplay=ic_airplay"
   ],
   "hidden_apps": [
     "com.tcl.tv",
+    "com.tcl.suspension",
     "com.tcl.channelplus",
     "hami.androidtv",
     "com.tcl.partnercustomizer",
@@ -34,13 +32,14 @@
     "com.learn_japanese",
     "com.pelmorex.WeatherEyeAndroid.tv",
     "com.phlox.tvwebbrowser",
-    "com.pts.ptsplus",
     "com.qbee.mytv",
     "com.spotify.tv.android",
     "com.ted.android.tv"
   ],
   "live_tv_package": "com.tcl.tv",
   "columns": 4,
+  "single_row": true,
+  "tile_scale": 85,
   "rows_below_dock": 0,
   "always_show_names": true,
   "show_inputs_pill": true,

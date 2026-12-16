@@ -723,6 +723,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // Item height follows the tile size, which follows the columns and the rows that must fit (AppAdapter.tileWidthPx).
             int inner = (r - l) - grid.getPaddingLeft() - grid.getPaddingRight();
             int tileW = AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, cfg.dockRow, density);
+            if (cfg.tileScale < 100) tileW = Math.round(tileW * cfg.tileScale / 100f);
             int itemH = AppAdapter.itemHeightPx(AppAdapter.tileHeightPx(tileW), density);
             int dockRow = itemH + (int) (AppAdapter.DOCK_EXTRA_DP * density);   // item height plus DockDecoration offsets
             int gridRows = itemH * rowsBelowDock;
@@ -877,7 +878,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             libraryFromTopBar = true;   // closing it goes back to this button, not to the pill after the last row
         });
         btnLibraryTop.setVisibility(cfg.libraryButton && cfg.appLibrary ? View.VISIBLE : View.GONE);
-        addTopBarApps(cfg.topBarApps, cfg.launchActions);
+        addTopBarApps(cfg.topBarApps, cfg.launchActions, cfg.appLabels, cfg.appBanners);
         iconOnlyButtons = cfg.iconOnlyButtons;
         topMenu = cfg.topMenu;
         wifiIconOnly = iconOnlyButtons && cfg.wifiLabelWidth <= 0;
@@ -2650,7 +2651,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * Puts each top_bar_apps app in the top bar as a round pill with the app's own logo, left of the network pill.
      * The logo keeps its colours: the pill style's tint, which turns the other icons white, is cleared.
      */
-    private void addTopBarApps(List<String> packages, Map<String, String> launchActions) {
+    private void addTopBarApps(List<String> packages, Map<String, String> launchActions,
+                               Map<String, String> appLabels, Map<String, String> appBanners) {
         ViewGroup bar = findViewById(R.id.topButtons);
         PackageManager pm = getPackageManager();
         int size = Math.round(22 * density);
@@ -2663,12 +2665,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 Intent custom = LaunchActions.intent(targetPackage, action);
                 return pm.resolveActivity(custom, 0) != null ? custom : null;
             });
-            Drawable logo;
+            Drawable logo = null;
+            boolean bundledIcon = false;
+            String customIcon = appBanners.get(pkg);
+            if (customIcon != null && customIcon.startsWith("ic_")) {
+                int id = getResources().getIdentifier(customIcon, "drawable", getPackageName());
+                if (id != 0) {
+                    Drawable d = getDrawable(id);
+                    if (d != null) {
+                        logo = d.mutate();
+                        bundledIcon = true;
+                    }
+                }
+            }
             CharSequence label;
+            String customLabel = appLabels.get(pkg);
             try {
                 ApplicationInfo info = pm.getApplicationInfo(pkg, 0);
-                logo = info.loadIcon(pm);
-                label = info.loadLabel(pm);
+                if (logo == null) logo = info.loadIcon(pm);
+                label = customLabel != null && !customLabel.isEmpty() ? customLabel : info.loadLabel(pm);
             } catch (PackageManager.NameNotFoundException e) {
                 continue;
             }
@@ -2677,7 +2692,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             button.setId(View.generateViewId());
             logo.setBounds(0, 0, size, size);
             button.setCompoundDrawablesRelative(logo, null, null, null);
-            button.setCompoundDrawableTintList(null);
+            if (!bundledIcon) button.setCompoundDrawableTintList(null);
+            if (customLabel != null && !customLabel.isEmpty()) {
+                button.setText(customLabel);
+                button.getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
+                button.setPaddingRelative(Math.round(16 * density), 0, Math.round(20 * density), 0);
+                button.setCompoundDrawablePadding(Math.round(9 * density));
+            }
             button.setContentDescription(label);
             Intent target = launch;
             // An input: action switches the TV input, as the tile for the same app does.
